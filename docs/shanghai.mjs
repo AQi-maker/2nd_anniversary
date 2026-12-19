@@ -12,14 +12,14 @@ export const shanghaiBeats = [
     close: [.85, 7.2, 15.4], aim: [.12, 2.08, .12], blur: 6
   },
   {
-    title: '上海外滩', line: '抱着花，在江边留了一张照片。',
+    title: '上海外滩', line: '外滩的风很冷，爱你的心很暖',
     photo: 'shanghai/bund.jpg', print: 'bund',
     light: ['#829add', .91, '#e7b691', .54], leak: '#625675', ao: '#443849',
     pageColor: '#9697bc', skyColor: '#454660', skyLight: .41,
     close: [1.42, 7.31, 15.45], aim: [.17, 2.04, .02], blur: 6
   },
   {
-    title: '豫园', line: '沿着九曲桥的灯，再往前走一小段。',
+    title: '豫园', line: '最美的豫园有最美的你',
     photo: 'shanghai/yuyuan.jpg', print: 'yuyuan',
     light: ['#bcb9d1', .70, '#f2bf97', .60], leak: '#795765', ao: '#513d48',
     pageColor: '#9b869c', skyColor: '#413b4d', skyLight: .38,
