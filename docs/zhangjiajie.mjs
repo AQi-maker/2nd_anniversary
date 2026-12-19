@@ -249,6 +249,7 @@ export async function buildZhangjiajie(scene,{printCard,mount,stand}) {
       flash.position.set(position.x+.52,position.y+1.10,position.z+.07);
       for(const {x,fold} of mist) fold.group.position.x=x+.13*Math.sin(t*.61+x*.64);
       const x=THREE.MathUtils.clamp(position.x,-7.20,8.05);
+      scene.portraitPan=position.x-x;
       const height=position.y*.53;
       const z=THREE.MathUtils.clamp(position.z,-3.4,4.65);
       const rideView=smooth(t,15.19,16.49)*(1-smooth(t,20.53,21.47));

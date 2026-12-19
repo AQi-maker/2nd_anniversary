@@ -128,7 +128,7 @@ export function diskDesign(kind, radius, plantBorders = false) {
   return canvas(1400, 1400, (ctx, w, h) => {
     const rng = randomFrom(119);
     if (kind === 'park') {
-      stones(ctx,w,h,['#d7a78f','#dcad93','#deb398','#cca391','#e5b69a','#d8ae9b'],'#a978684e',41,rng);
+      stones(ctx,w,h,['#d7a78f','#dcad93','#deb398','#cca391','#e5b69a','#d8ae9b'],'#ac7b69',23,rng);
       const center = w * .5;
       if (plantBorders) {
         for (const [a,b] of [[.02,.49],[.94,1.62],[2.07,2.81],[3.05,3.72],[4.02,5.24],[5.49,5.99]]) {
@@ -155,6 +155,32 @@ export function diskDesign(kind, radius, plantBorders = false) {
         leaves(ctx,center+Math.cos(a)*r,center+Math.sin(a)*r,2+rng()*9,a+rng()*3,
           ['#a86a4a80','#a4913070','#ab775490','#79805e60'][i%4]);
       }
+      // Inlaid compass rose and scalloped borders in the promenade paving.
+      ctx.save();
+      ctx.translate(center+26,center+112);
+      for(const [r,weight,color] of [[165,10,'#ae725e'],[155,8,'#f3d4ac'],[139,2,'#a97661'],[67,4,'#efcd9e']]){
+        ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+      }
+      for(let i=0;i<16;i++) {
+        ctx.rotate(Math.PI/8);
+        const tip=i%2 ? -104 : -137;
+        for(const side of [-1,1]) {
+          ctx.fillStyle=side<0?'#f2ce9c':'#bf836b';
+          ctx.beginPath();ctx.moveTo(0,tip);ctx.lineTo(side*12,-64);ctx.lineTo(0,-47);ctx.fill();
+        }
+      }
+      ctx.restore();
+      for (const side of [-1,1]) {
+        const x=center+side*307;
+        ctx.fillStyle='#848653';ctx.strokeStyle='#edc396';ctx.lineWidth=9;
+        ctx.beginPath();ctx.ellipse(x,center+57,89,235,side*.17,0,Math.PI*2);ctx.fill();ctx.stroke();
+        for(let i=0;i<370;i++) {
+          const a=rng()*Math.PI*2, r=Math.sqrt(rng());
+          const dy=Math.sin(a)*r*216;
+          leaves(ctx,x+Math.cos(a)*r*81-dy*side*.17,center+57+dy,3+rng()*6,a,
+            ['#63764d','#95a55f','#f5cd69','#d97c66','#ffebb5'][i%5]);
+        }
+      }
     } else if (kind === 'moon') {
       ctx.fillStyle = '#3d584f';
       ctx.fillRect(0,0,w,h);
@@ -174,6 +200,22 @@ export function diskDesign(kind, radius, plantBorders = false) {
       const wash = ctx.createRadialGradient(w * .54,h * .37,5,w * .54,h * .37,w * .54);
       wash.addColorStop(0,'#ffe5aa70'); wash.addColorStop(.48,'#d1bcbd20'); wash.addColorStop(1,'#24284065');
       ctx.fillStyle = wash; ctx.fillRect(0,0,w,h);
+      ctx.save();
+      ctx.translate(w*.612,h*.619);ctx.rotate(-.17);
+      ctx.fillStyle='#e9bc90';ctx.fillRect(-79,-50,158,100);
+      ctx.fillStyle='#ae514d87';
+      for(let x=-78;x<79;x+=20)ctx.fillRect(x,-50,10,100);
+      for(let y=-50;y<50;y+=20)ctx.fillRect(-79,y,158,10);
+      ctx.strokeStyle='#fbe1b8';ctx.lineWidth=2;ctx.strokeRect(-76,-47,152,94);
+      ctx.restore();
+      for(let i=0;i<230;i++){
+        const x=rng()*w,y=rng()*h;
+        if(Math.abs(x-w*.5)<110 || (x>765&&x<950&&y>790&&y<940))continue;
+        for(let p=0;p<5;p++) {
+          const a=p*Math.PI*.4;
+          leaves(ctx,x+Math.cos(a)*3,y+Math.sin(a)*3,3.6,a,i%3?'#f9d98f':'#f8ecd2');
+        }
+      }
       for(let i=0;i<114;i++) {
         const x = rng()*w, y = rng()*h;
         if (x > w*.31 && x < w*.63 && y < h*.72) continue;
@@ -197,12 +239,26 @@ export function diskDesign(kind, radius, plantBorders = false) {
       ctx.strokeStyle = '#b79f82'; ctx.lineWidth = 10; ctx.stroke(path);
       ctx.save();
       ctx.clip(path);
-      stones(ctx,w,h,['#77717e','#887b82','#92868c','#837a82','#716a75'],'#a79896',39,rng);
+      stones(ctx,w,h,['#77717e','#887b82','#92868c','#837a82','#716a75'],'#a79896',22,rng);
       ctx.restore();
-      for(let i=0;i<97;i++) {
+      for(let i=0;i<1150;i++) {
         const z = -radius + rng()*2*radius, side = i%2 ? -1 : 1;
-        const x = px(z) + side * w/(2*radius)*(1.8+rng()*1.15);
-        leaves(ctx,x,py(z),3+rng()*7,rng()*7,['#aa778577','#b9858181','#ae9b7080'][i%3]);
+        const x = px(z) + side * w/(2*radius)*(1.32+rng()*2.25);
+        leaves(ctx,x,py(z),2+rng()*5,rng()*7,['#ee9da9bc','#ffc1adac','#dfb883b0'][i%3]);
+      }
+    }
+    if (plantBorders) {
+      const inks = kind==='moon' ? ['#d49842','#eab55c','#ae703f'] :
+        kind==='park' ? ['#bb6339','#b8a14c','#e29343'] : ['#ce815f','#d2a36a','#bc816d'];
+      const unit=w/(2*radius);
+      for(let i=0;i<128;i++){
+        const z=-6+rng()*15, side=i%2 ? 1 : -1;
+        const x=kind==='grass' ? grassCenter(z)+side*(1.08+rng()*.87) : side*(2.9+rng()*4.65);
+        if(kind==='moon' && x<5.55 && x>1.3 && z>2.18 && z<5.08) continue;
+        const u=w/2+x*unit,v=h/2+z*unit,a=rng()*Math.PI,r=4+rng()*5;
+        leaves(ctx,u+1,v+2,r,a,'#512f2640');
+        leaves(ctx,u,v,r,a,inks[i%3]);
+        leaves(ctx,u,v,r*.84,a,'#ffe4a24d');
       }
     }
     speckle(ctx,w,h,4,20000,'#f6e5cc26');

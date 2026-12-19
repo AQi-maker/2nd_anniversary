@@ -66,7 +66,7 @@ export function choreograph({ group, girl, boy, girlStand, boyStand, route, focu
       const ping = t - shutter;
       spark.visible = ping >= 0 && ping < .17;
       if (spark.visible) {
-        spark.position.copy(boyStand.group.localToWorld(point.set(.72,2.03,.16)));
+        spark.position.copy(group.worldToLocal(boyStand.group.localToWorld(point.set(.72,2.03,.16))));
         spark.rotation.y = boyStand.group.rotation.y;
       }
     }

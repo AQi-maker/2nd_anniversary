@@ -8,8 +8,8 @@ export const homeBeat = {
   title:'我们的小房间', line:'做一顿晚饭，一起看会儿剧。',
   light:['#ffe2bb',2.05,'#f5dcce',.81], skyLight:.61,
   pageColor:'#d7bfac', skyColor:'#a88780', ao:'#655048', leak:'#946c5a',
-  close:[.72,8.40,11.20], aim:[.05,1.52,-.18], blur:5.2, focusBand:.39, depthWeight:.47,
-  push:[2.43,1.49], portraitScale:1.33
+  close:[.42,7.48,9.64], aim:[.05,1.52,-.18], blur:5.2, focusBand:.39, depthWeight:.47,
+  push:[2.43,1.49], portraitScale:1.04
 };
 
 const smooth=(t,a,b)=>THREE.MathUtils.smoothstep(t,a,b);

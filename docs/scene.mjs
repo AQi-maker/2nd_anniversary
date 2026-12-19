@@ -2,6 +2,7 @@ import * as THREE from './vendor/three/three.module.js';
 import { imageCard, hinge, paperMaterial, paperTextures, paperLights, fitShadow, PAPER_LIGHT, PaperPost } from './papercraft/lib/paperkit-3d.js';
 import { createLife } from './papercraft/lib/paper-life.js';
 import { cutout, pose, loadArt, diskDesign, duskPrint, grassCenter, lantern, lowGarden, meadowPrint, moonFace, railing, randomFrom, selfiePrint, skyline, track, wheel } from './art.mjs';
+import { horizon, openingDetails } from './landscape.mjs';
 import { actor, choreograph, performanceEnd } from './performance.mjs';
 import { goldenFoliage, marginCard, marginLayout, prologueLabel, prologuePrint, routeArrow, stationeryPrint } from './stationery.mjs';
 import { shanghaiFloor } from './shanghai-art.mjs';
@@ -16,9 +17,12 @@ import { travelFloor } from './travel-art.mjs';
 import { buildZhangjiajie, mountainBeat, mountainRadius } from './zhangjiajie.mjs';
 import { buildGardenFinale, gardenBeat, gardenRadius } from './garden-finale.mjs';
 import { mountainFloor, gardenFloor } from './closing-art.mjs';
+import { createViewDrag } from './view-drag.mjs';
 
 const radius = 11.65;
 const fullView = document.documentElement.dataset.view === 'full';
+const miniatureScale = fullView ? .76 : 1;
+const miniatureRadius = radius / miniatureScale;
 const platformSpacing = 48;
 const platformCenters = [0,platformSpacing,2*platformSpacing,3*platformSpacing,4*platformSpacing,247,303];
 const platformRadii = [radius,radius,radius,fairytaleRadius,travelRadius,mountainRadius,gardenRadius];
@@ -31,21 +35,21 @@ const fullEntranceEnd = 4.18;
 const openingBeats = [
   {
     title: '上海欢乐谷', line: '欢乐谷的夕阳下，我们凑在同一个镜头里。',
-    photo: 'happy-valley.jpg', print: 'park',
+    photo: 'happy-valley.jpg', print: 'park', portraitPan: -.33,
     light: ['#ffe3c9', 1.9, '#f7e6ce', .86], leak: '#a97055', ao: '#6a4935',
-    close: [2.5, 8.55, 18.2], aim: [.93, 2.0, .9], blur: 18
+    close: [1.38, 7.46, 15.45], aim: [.65, 1.62, 1.15], blur: 10
   },
   {
     title: '中秋集会', line: '月亮很大，你站在它的光里。',
-    photo: 'mid-autumn.jpg', print: 'moon',
+    photo: 'mid-autumn.jpg', print: 'moon', dark: true, portraitPan: -.66,
     light: ['#a5b8f2', 1.02, '#e9c2a3', .64], leak: '#634c77', ao: '#41314e',
-    close: [3.3, 9.5, 19.45], aim: [.23, 2.65, -1.12], blur: 19
+    close: [1.8, 7.85, 15.75], aim: [.05, 1.92, -.15], blur: 10
   },
   {
     title: '校园粉黛花海', line: '沿着一盏盏小路灯，走进粉黛花海。',
     photo: 'pink-grass.jpg', print: 'grass',
     light: ['#adbbeb', 1.33, '#ffcfaf', .59], leak: '#72536f', ao: '#483b53',
-    close: [3.8, 9.5, 20], aim: [1, 1.9, -.72], blur: 19
+    close: [2.35, 7.75, 16.25], aim: [.38, 1.43, .5], blur: 6, focusBand:.34, depthWeight:.60
   }
 ];
 const campusPage = {...campusBeat,platform:platformCenters[2]};
@@ -148,7 +152,7 @@ const prints = Object.fromEntries(beats.filter(beat=>beat.print).map(({print,pla
     print.startsWith('travel-') ? travelFloor(print,travelRadius) :
     print === 'fairytale' ? fairytaleFloor(fairytaleRadius) :
     print === 'campus' ? campusFloor(0,radius) :
-      platform ? shanghaiFloor(print) : diskDesign(print,radius,fullView);
+      platform ? shanghaiFloor(print,miniatureScale) : diskDesign(print,miniatureRadius,fullView);
   const texture = new THREE.CanvasTexture(art);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -225,12 +229,12 @@ const pink = cutout(pinkStock), tree = cutout(treeStock);
 const nightTree = fullView ? goldenFoliage(tree) : duskPrint(tree, 'rgba(37,45,87,.55)');
 const duskTree = duskPrint(tree, 'rgba(34,52,82,.39)');
 const moon = moonFace(), rail = track(), ferris = wheel(), lampCard = lantern();
-const duskSky = skyline('moon'), sunsetSky = skyline('park');
 const border = railing(), shrubs = cutout(lowGarden(), undefined, null);
 const templates = new WeakMap();
 const scenes = beats.map((_,index) => {
   const group = new THREE.Group();
   group.position.x = platformAt(index);
+  if (fullView && index < campusIndex) group.scale.setScalar(miniatureScale);
   group.visible = false;
   world.add(group);
   return { group, folds: [], actors: [], focus: new THREE.Vector3() };
@@ -291,11 +295,18 @@ if (fullView) {
   ];
   for (const [scene,print,positions] of beds) {
     positions.forEach(([x,z],index) => stand(scene,print,{
-      x,z,height:[.53,.71,.9][index%3],yaw:.24+Math.sin(index*2.39)*.69,delay:.12+index%4*.047
+      x,z,height:[.36,.47,.54][index%3],yaw:.24+Math.sin(index*2.39)*.69,delay:.12+index%4*.047
     }));
   }
 }
-stand(park,sunsetSky,{x:.05,z:-7.45,height:6.45,yaw:.02,delay:.03,thick:.085});
+if (fullView) {
+  openingDetails({park,night,garden,stand,tree,nightTree,duskTree,pink,shrubs,printCard,mount});
+} else {
+  const duskSky = skyline('moon');
+  stand(park,skyline('park'),{x:.05,z:-7.45,height:6.45,yaw:.02,delay:.03,thick:.085});
+  stand(night,duskSky,{x:.25,z:-7.5,height:6.42,yaw:.02,delay:.025});
+  stand(garden,duskSky,{x:.25,z:-7.65,height:6.05,yaw:.03,delay:.025});
+}
 stand(park, rail, {x: -1.5, z: -5.7, height: 4.55, yaw: .07, delay: .07});
 stand(park, ferris, {x: 5.5, z: -5.8, height: 4.55, yaw: .09, delay: .11});
 for (const [x,z,h,yaw] of [[-7.4,-2.9,4.5,.55],[-5.7,-6.2,3.2,.24],[6.8,-2.4,3.8,.41],[8.1,2,3.3,.45],[-7.5,3.9,3.4,.52],[-4.9,-4.55,2.7,-.29],[5.8,4.7,2.48,.64]]) {
@@ -319,7 +330,6 @@ if (!fullView) {
   });
 }
 
-stand(night,duskSky,{x:.25,z:-7.5,height:6.42,yaw:.02,delay:.025});
 stand(night, moon, {x:.8,z:-3.7,height:6.6,yaw:.16,delay:.11,thick:.12});
 const moonlight = new THREE.PointLight('#ffe2a1', 26, 16);
 moonlight.position.set(.8, 4.1, -2.8);
@@ -334,7 +344,7 @@ for(const [x,z,h,yaw] of [[-5.3,8,1.22,.48],[4.9,8.5,1.28,-.42],[-7.8,1.4,1.25,.
 practical(night,-3.7,-.7,1.25);
 practical(night,4.45,-.25,1.37);
 night.actors.push(t => {
-  moonlight.intensity = 26 * smooth((t - .21) / .8);
+  moonlight.intensity = 26 * miniatureScale ** 2 * smooth((t - .21) / .8);
 });
 if (!fullView) {
   const moonFigure = stand(night, moonGirl, {x:.7,z:-.06,height:2.88,yaw:.17,delay:.35});
@@ -346,13 +356,12 @@ if (!fullView) {
 }
 
 const rng = randomFrom(380);
-stand(garden,duskSky,{x:.25,z:-7.65,height:6.05,yaw:.03,delay:.025});
 for (let depth = 0; depth < 7; depth++) {
   for (const direction of [-1, 1]) {
     for (let across = 0; across < 3; across++) {
       const z = 8.7 - depth * 2.45 + rng() * .58;
       const x = grassCenter(z) + direction * (2.37 + across * 1.35 + rng() * .64);
-      if (x*x + z*z > (radius - .7)**2) continue;
+      if (x*x + z*z > (miniatureRadius - .7)**2) continue;
       const height = [1.22, 1.53, 1.86, 2.12][(depth + across) % 4];
       stand(garden,pink,{x,z,height,yaw:(rng()-.5)*.95+.27,delay:.08+depth*.031});
     }
@@ -405,35 +414,52 @@ if (fullView) {
     route:k => [THREE.MathUtils.lerp(-1.92,.43,k),THREE.MathUtils.lerp(3.43,3.08,k)],
     focusMix:.41,tempo:1.06
   });
-  life(park,53).flyers({
-    count:2,colors:['#f5ce82','#f7b995'],size:.14,roam:.31,height:[.42,.62],
-    flap:5.4,anchors:[[-4.3,3.1],[4.95,1.1]]
+  const parkAir=life(park,53,{w:4.65,d:1.52,h:1.68});
+  park.lifeCenter=from([0,0,-.5]);
+  parkAir.flyers({
+    count:5,colors:['#ffe181','#ffad75','#a1dcea'],size:.16,roam:.34,height:[.47,.83],
+    flap:5.4,anchors:[[-4.3,3.1],[4.95,1.1],[-2.52,.38],[3.7,5.17],[.9,-2.4]]
+  });
+  parkAir.fallers({
+    count:14,colors:['#e9ac4b','#d87b42','#b9bf62'],size:[.11,.18],fall:[.21,.34],
+    sway:.34,tumble:1.65,land:2.6,wind:.14
   });
   cast(night,{
     girlPrints:[moonGirl,...autumnWalk,moonGirl],
     boyPrints:[autumnBack,autumnCamera],
-    boyAt:{x:-3.26,z:4.78,yaw:.38,delay:.29},
+    boyAt:{x:-2.71,z:4.34,yaw:.38,delay:.29},
     route:k => [THREE.MathUtils.lerp(-1.54,.85,k),THREE.MathUtils.lerp(.4,-.12,k)],
-    tempo:.89
+    focusMix:.29,tempo:.89
   });
-  life(night,83,{w:1.35,d:1.28,h:1.32}).fallers({
-    count:2,colors:['#dbb16e','#c89159'],size:[.15,.22],fall:[.24,.36],
-    sway:.19,tumble:1.45,land:5,wind:.12
+  const moonAir=life(night,83,{w:4.65,d:1.05,h:1.54});
+  night.lifeCenter=from([0,0,-1.96]);
+  moonAir.fallers({
+    count:12,colors:['#f2c16e','#c89159','#d79942'],size:[.13,.2],fall:[.21,.33],
+    sway:.26,tumble:1.45,land:3.1,wind:.12
   });
-  night.lifeCenter = from([4.05,0,1.93]);
+  moonAir.flyers({
+    count:3,colors:['#ffe7aa','#b6d5fc'],size:.15,roam:.28,height:[.38,.67],
+    flap:4.1,anchors:[[-3.75,.33],[2.75,1.41],[4.66,4.16]]
+  });
   cast(garden,{
     girlPrints:[moonGirl,...autumnWalk,pose(autumnGirl,3,2)],
     boyPrints:[autumnBack,autumnCamera],
-    boyAt:{x:-1.37,z:5.94,yaw:.49,delay:.29},
+    boyAt:{x:-.72,z:4.34,yaw:.49,delay:.29},
     route:k => {
       const z = THREE.MathUtils.lerp(2.48,-1.35,k);
       return [grassCenter(z),z];
     },
-    tempo:.93
+    focusMix:.33,tempo:.93
   });
-  life(garden,174).flyers({
-    count:1,colors:['#f5ccd0'],size:.13,roam:.34,height:[.57,.64],
-    flap:4.9,anchors:[[3.14,2.02]]
+  const gardenAir=life(garden,174,{w:4.1,d:1.1,h:1.76});
+  garden.lifeCenter=from([0,0,-3.64]);
+  gardenAir.flyers({
+    count:5,colors:['#ffd9de','#f8e6ab','#dfbeff'],size:.16,roam:.29,height:[.78,.99],
+    flap:4.9,anchors:[[3.14,2.02],[-2.78,1.66],[2.86,5.54],[-2.72,-2.1],[4.54,-1.73]]
+  });
+  gardenAir.fallers({
+    count:11,colors:['#e2946c','#ffc07b','#d2b66f'],size:[.12,.18],fall:[.19,.3],
+    sway:.32,tumble:1.52,land:2.9,wind:.13
   });
   await buildShanghai(scenes.slice(openingBeats.length,campusIndex),{mount,stand,printCard});
   await buildCampus(scenes[campusIndex],{
@@ -451,6 +477,19 @@ if (fullView) {
   });
   await buildZhangjiajie(scenes[beats.indexOf(mountainPage)],{printCard,mount,stand});
   await buildGardenFinale(scenes[beats.indexOf(gardenPage)],{camera,printCard,mount});
+  for (const [index,scene] of scenes.entries()) {
+    if (index < campusIndex) {
+      // Keep light falloff proportional to the miniature, including the animated moon.
+      for (const lamp of scene.group.children.filter(node => node.isPointLight)) {
+        lamp.distance *= miniatureScale;
+        lamp.intensity *= miniatureScale ** 2;
+      }
+    }
+    if (index === campusIndex || beats[index] === gardenPage || beats[index] === fairytalePage) continue;
+    const diskRadius = platformRadii[platformCenters.indexOf(platformAt(index))];
+    scene.horizon = horizon(index===homeIndex ? 'home' : beats[index].print, diskRadius / scene.group.scale.x);
+    scene.group.add(scene.horizon);
+  }
 }
 
 let selected = 0;
@@ -463,6 +502,7 @@ let previousRender = -Infinity;
 let performanceTime = 0;
 let performanceHold = 0;
 let dirty = true;
+const viewDrag = createViewDrag(stage, () => { dirty = true; });
 let lightingSettling = false;
 const lightColorTarget = new THREE.Color();
 const incomingLightColor = new THREE.Color();
@@ -473,6 +513,7 @@ const wideTarget = new THREE.Vector3(fullView ? 0 : .1,1.54,0);
 const titleOnPaper = new THREE.Vector3(-23.2,table.position.y,2.4);
 const titleCamera = new THREE.Vector3(-22.44,7.46,6.8);
 const startPosition = new THREE.Vector3();
+const sceneFocus = new THREE.Vector3();
 const widePosition = new THREE.Vector3();
 const fixedStep = 1 / 60;
 const restShadow = new THREE.Vector3();
@@ -495,13 +536,14 @@ function updateControls() {
   previous.disabled = busy || selected === 0;
   next.disabled = busy;
   const nextBeat = beats[selected+1];
-  next.firstChild.nodeValue = selected === lastScene ? (fullView ? '从头再看 ' : '重看第一幕 ') :
-    nextBeat === campusPage ? '校园四季 ' : nextBeat === homePage ? '回家 ' :
-    nextBeat === fairytalePage ? '童话镇的一天 ' : nextBeat === travelPages[0] ? '我们的旅行 ' :
-    nextBeat === mountainPage ? '张家界 ' : nextBeat === gardenPage ? gardenPage.title+' ' :
-    travelPages.includes(beat) ? nextBeat.title+' ' :
-    fullView && selected === openingBeats.length - 1 ? '纪念的那天 ' : '下一景 ';
+  next.textContent = selected === lastScene ? (fullView ? '从头再看' : '重看第一幕') :
+    nextBeat === campusPage ? '校园四季' : nextBeat === homePage ? '回家' :
+    nextBeat === fairytalePage ? '童话镇的一天' : nextBeat === travelPages[0] ? '我们的旅行' :
+    nextBeat === mountainPage ? '张家界' : nextBeat === gardenPage ? gardenPage.title :
+    travelPages.includes(beat) ? nextBeat.title :
+    fullView && selected === openingBeats.length - 1 ? '纪念的那天' : '下一景';
   photoButton.textContent = scene.replay ?? (scene.stillFrames ? (reducedMotion.matches ? '下一季' : '重播四季') : '看原照');
+  photoButton.toggleAttribute('data-replay', Boolean(scene.replay || scene.stillFrames));
   photoButton.disabled = busy;
   chapterButtons.forEach((button, index) => {
     button.disabled = busy;
@@ -516,6 +558,7 @@ function changePrint(index) {
   ink.needsUpdate = true;
 }
 function begin(index, immediate = false, prologue = false) {
+  viewDrag.reset();
   scenes[selected].group.visible = false;
   selected = index;
   const scene = scenes[selected];
@@ -618,7 +661,9 @@ function placeCamera(lightStep = fixedStep) {
   const fraction = comingIn ? smooth((time-pushStart)/pushLength) : mode === 'closing' ? 1 - smooth(time / .71) : 1;
   const portrait = camera.aspect < 1;
   const frameLens = scene.cameraView?.fov ?? beat.closeFov;
-  const closeFov = (portrait ? frameLens?.portrait : frameLens?.landscape) ?? overviewFov;
+  const miniature = fullView && selected < campusIndex;
+  let closeFov = (portrait ? frameLens?.portrait : frameLens?.landscape) ?? overviewFov;
+  if (portrait && miniature) closeFov = 41;
   const fov = THREE.MathUtils.lerp(overviewFov,Math.min(overviewFov,closeFov),fraction);
   if (camera.fov !== fov) {
     camera.fov = fov;
@@ -626,7 +671,7 @@ function placeCamera(lightStep = fixedStep) {
   }
   const tallFrame = portrait && fullView ? THREE.MathUtils.clamp(.64/camera.aspect,1,1.3) : 1;
   const distanceScale = portrait ? 1.18*tallFrame : 1;
-  const closeScale = portrait ? (beat.portraitScale ?? 1)*distanceScale : 1;
+  const closeScale = portrait ? (miniature ? Math.min(1.19,distanceScale) : (beat.portraitScale ?? 1)*distanceScale) : 1;
   const overviewView=comingIn ? scene.overviewView : null;
   widePosition.set(...overview);
   if (overviewView) widePosition.lerp(overviewView.position,overviewView.mix);
@@ -656,7 +701,20 @@ function placeCamera(lightStep = fixedStep) {
       post.focus.lerp(overviewView.target,overviewView.mix);
     }
     target.lerp(scene.cameraView?.target ?? from(beat.aim),fraction);
-    post.focus.lerp(scene.focus,fraction);
+    // Pan both endpoints together on narrow screens, preserving lens and pitch.
+    if (portrait) {
+      const pan = scene.portraitPan ?? beat.portraitPan ?? 0;
+      const shift = pan * fraction * smooth((.82-camera.aspect)/.27);
+      // Scale the mountain tracking shot around the hikers instead of the disk centre.
+      if (beat === mountainPage) camera.position.x -= scene.cameraView.target.x*(closeScale-1)*fraction;
+      camera.position.x += shift;
+      target.x += shift;
+    }
+    post.focus.lerp(sceneFocus.copy(scene.focus).multiplyScalar(scene.group.scale.x),fraction);
+    if (scene.horizon) {
+      scene.horizon.visible = fraction > .12;
+      scene.horizon.scale.y = smooth((fraction-.12)/.76) * (portrait ? 1.38 : 1);
+    }
     const wideZ = (crossing ? beats[destination] : beat).wideZ ?? 0;
     camera.position.z += wideZ*(1-fraction);
     target.z += wideZ*(1-fraction);
@@ -667,6 +725,9 @@ function placeCamera(lightStep = fixedStep) {
     post.o.maxBlur = THREE.MathUtils.lerp(beat.wideBlur ?? 9,lens.blur,fraction);
     post.o.depthWeight = THREE.MathUtils.lerp(.82,lens.depthWeight ?? .82,fraction);
   }
+  viewDrag.apply(camera, target, lightStep, {
+    still: mode === 'still', finale: beat === gardenPage, reducedMotion: reducedMotion.matches
+  });
   camera.lookAt(target);
   camera.updateMatrixWorld();
   fitShadow(lights,restShadow.set(platformX,0,0));
@@ -706,6 +767,7 @@ function updateLighting(scene,beat,upcoming,mix,dt) {
   post.grade.uniforms.uAoTint.value.set(shadowTint.r,shadowTint.g,shadowTint.b);
 }
 function resize() {
+  viewDrag.reset();
   const width = stage.clientWidth, height = stage.clientHeight;
   camera.aspect = width / height;
   overviewFov = camera.aspect < 1 ? 46 : 37;
@@ -772,6 +834,7 @@ photoButton.addEventListener('click', () => {
   image.src = './assets/' + beat.photo;
   image.alt = beat.title + '的纪念照片';
   document.querySelector('#photo-caption').textContent = beat.title;
+  viewDrag.release();
   photoDialog.showModal();
 });
 document.querySelector('#photo-close').addEventListener('click', () => photoDialog.close());

@@ -13,6 +13,7 @@ export const travelBeats=[
   {...camera,title:'杭州',line:'在西湖边慢慢走，看塔影和一池荷花。',print:'travel-hangzhou',
     light:['#ffe7cb',2.05,'#e7eef1',.77],skyLight:.58,pageColor:'#f3ead9',skyColor:'#c9c7b1',ao:'#685749',leak:'#aa8a69',dark:false},
   {...camera,title:'苏州',line:'夏天的平江路，你穿着浅绿碎花旗袍。',print:'travel-suzhou',
+    closeFov:{...camera.closeFov,portrait:41},
     light:['#fff0ce',2.04,'#d5ebea',.83],skyLight:.59,pageColor:'#f2ecdb',skyColor:'#cad2bc',ao:'#62554b',leak:'#a28967',dark:false},
   {...camera,title:'重庆',line:'洪崖洞亮灯后，我们把两江夜色拍进同一张照片。',print:'travel-chongqing',
     light:['#bac4f2',1.17,'#ffc991',.72],skyLight:.39,pageColor:'#a69aad',skyColor:'#625e83',ao:'#544055',leak:'#846987',dark:true},
@@ -248,6 +249,8 @@ export async function buildTravel(scenes,{printCard,mount,stand,disk,floors,onCa
         const active=smooth(t,.36,.78)*(1-smooth(t,strollEnd-.45,strollEnd));
         const phase=t*15.1;
         const [x,z]=position(start,finish,step);
+        const pairX=photoFold ? (photoFold.group.position.x+x)/2 : x*.72;
+        scene.portraitPan=pairX-camera.aim[0];
         castFold.group.position.set(x,.027+active*.053*Math.abs(Math.sin(phase)),z);
         castFold.group.rotation.z=.065*Math.sin(phase*.57)*active;
         if(index===1) {

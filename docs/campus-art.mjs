@@ -32,6 +32,36 @@ export function campusFloor(season, radius) {
     ring(7.82,'#e2caaa',.036);
     ring(10.20,'#ecdaa9',.040);
     ring(11.52,'#e3b78c',.055);
+    for(let i=0;i<128;i++) {
+      ctx.save();
+      ctx.rotate(i*tau/128);
+      ctx.fillStyle=i%2?'#e2d1b98c':'#544b5080';
+      ctx.fillRect(-.174,7.53,.35,.15);
+      if(i%8===0) {
+        ctx.fillStyle='#373a45';ctx.fillRect(-.18,7.88,.36,.19);
+        ctx.fillStyle='#9e9691';
+        for(let k=0;k<6;k++)ctx.fillRect(-.14+k*.052,7.90,.017,.145);
+      }
+      ctx.restore();
+    }
+    const scatter=randomFrom(840+season);
+    for(let i=0;i<104;i++){
+      ctx.save();
+      ctx.rotate(scatter()*tau);
+      ctx.translate(0,7.98+scatter()*2.14);
+      if(season===1) {
+        ctx.strokeStyle='#bad9e981';ctx.lineWidth=.018;
+        ctx.beginPath();ctx.ellipse(0,0,.09+scatter()*.12,.077,0,0,tau);ctx.stroke();
+      } else {
+        ctx.fillStyle=season===0?'#ffc3d4':season===2 ? (i%2?'#f8bb49':'#e37644') : '#eaf3f5a8';
+        const petals=season===2?3:5;
+        for(let p=0;p<petals;p++) {
+          ctx.rotate(tau/petals);
+          ctx.beginPath();ctx.ellipse(0,.057,.041,.065,0,0,tau);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
     for (let row=0;row<3;row++) {
       const r = 10.37 + row*.38;
       ring(r+.06,'#513d4245',.024);

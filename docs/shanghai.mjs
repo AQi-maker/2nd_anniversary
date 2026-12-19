@@ -9,21 +9,21 @@ export const shanghaiBeats = [
     title: '纪念的那天', line: '上海中心大厦 · 窗边的晚餐',
     photo: 'shanghai/dinner.jpg', print: 'dinner',
     light: ['#ffe3cb', 2.18, '#b7c4ed', .73], leak: '#887184', ao: '#55464d',
-    close: [1.5, 8.7, 19.9], aim: [.15, 2.65, -.60], blur: 8
+    close: [.85, 7.2, 15.4], aim: [.12, 2.08, .12], blur: 6
   },
   {
     title: '上海外滩', line: '抱着花，在江边留了一张照片。',
     photo: 'shanghai/bund.jpg', print: 'bund',
     light: ['#829add', .91, '#e7b691', .54], leak: '#625675', ao: '#443849',
     pageColor: '#9697bc', skyColor: '#454660', skyLight: .41,
-    close: [2.4, 8.6, 19.4], aim: [0, 2.45, -.8], blur: 8
+    close: [1.42, 7.31, 15.45], aim: [.17, 2.04, .02], blur: 6
   },
   {
     title: '豫园', line: '沿着九曲桥的灯，再往前走一小段。',
     photo: 'shanghai/yuyuan.jpg', print: 'yuyuan',
     light: ['#bcb9d1', .70, '#f2bf97', .60], leak: '#795765', ao: '#513d48',
     pageColor: '#9b869c', skyColor: '#413b4d', skyLight: .38,
-    close: [3.4, 9.2, 20.0], aim: [.2, 2.37, -.5], blur: 9
+    close: [1.8, 7.68, 15.78], aim: [.18, 1.97, .04], blur: 6.7
   }
 ];
 
@@ -132,7 +132,9 @@ function planter(scene, tools, flowers, {x,z,width,depth = .66,yaw = 0, height =
   strip(node,'#665b43',0,.417,0,width*.91,.028,depth*.68);
   for (const side of [-1,1]) {
     const stems = tools.printCard(flowers,height,.044);
-    stems.position.set(0,.41,side*depth*.24);
+    // Bury the transparent bottom margin of the print below the soil surface.
+    stems.position.set(0,.41-height*.075,side*depth*.24);
+    stems.scale.x = Math.min(1.35,width*.89/(height*flowers.width/flowers.height));
     node.add(stems);
   }
   tools.mount(scene,node,{x,z,yaw,delay:.37});
@@ -146,6 +148,13 @@ function windowWall(scene, tools) {
   strip(node,'#f3eedf',0,height+.016,0,width,.23,.25);
   strip(node,'#bfc6a3',0,height-.135,0,width,.10,.265);
   const paneHeight = height - .41;
+  for (const side of [-1,1]) {
+    for (let i=0;i<9;i++) {
+      const x=side*(width*.5-.48+i*.34);
+      strip(node,i%2?'#919e82':'#cdd2ae',x,height/2,.28+i*.44,.64,height,.24).rotation.y=-side*.81;
+      strip(node,'#cfac78',x,height-.19,.38+i*.44,.68,.11,.33).rotation.y=-side*.81;
+    }
+  }
   const paneCenter = height - paneHeight / 2;
   for (const proportion of [-.5,-.29,-.093,.093,.29,.5]) {
     const x = width * proportion;
@@ -227,6 +236,12 @@ function dinnerScene(scene, tools, art, cast) {
   setTable(scene,tools);
   littleTable(scene,tools,-5.85,-.92);
   littleTable(scene,tools,5.95,-1.04);
+  for (const side of [-1,1]) {
+    littleTable(scene,tools,side*8.1,5.6);
+    littleTable(scene,tools,side*4.9,8.1);
+    planter(scene,tools,art.flowers,{x:side*10.3,z:.74,width:3.45,yaw:side*1.25});
+    tools.stand(scene,art.magnolia,{x:side*8.95,z:3.8,height:1.4,yaw:-side*.47,delay:.36});
+  }
   for (const [x,z,width,yaw,height] of [
     [-6.2,-3.5,3.28,.03,1.18],[6.15,-3.45,3.1,-.12,1.12],
     [-7.08,2.26,2.7,.51,.99],[7.04,2.52,2.59,-.57,.93],
@@ -312,16 +327,24 @@ function bundScene(scene, tools, art) {
   riverRailing(scene,tools);
   streetLamp(scene,tools,-5.4,-.70,2.75);
   streetLamp(scene,tools,5.08,-.77,2.62);
+  for (const side of [-1,1]) {
+    facadeBlock(scene,tools,art.classicalDome,{x:side*10.36,z:-2.88,height:3.65,yaw:-side*.45});
+    streetLamp(scene,tools,side*7.18,6.08,2.35);
+    planter(scene,tools,art.flowers,{x:side*4.8,z:6.35,width:2.52,yaw:side*.15,height:.49});
+    planter(scene,tools,art.flowers,{x:side*8.94,z:4.6,width:1.89,yaw:-side*.39,height:.61});
+  }
   warmPool(scene,-3.75,3.40,4.56,25,7.75,'#ffcd94');
   warmPool(scene,2.25,3.35,4.86,28,8.5,'#ffd3a0');
   warmPool(scene,6.22,3.52,4.92,12,6.7,'#ffbd79');
-  for (const [x,z,height,yaw] of [[-7.18,2.2,.78,.31],[-6.0,4.4,.70,-.28],[5.84,5.45,.85,.25],[8.12,3.22,.97,.06]]) {
-    tools.stand(scene,art.reeds,{x,z,height,yaw,delay:.37});
-  }
   return t => { boat.group.position.x = 1.40 - smooth(t,0,8.7)*2.3; };
 }
 
 function yuyuanScene(scene, tools, art) {
+  for (const side of [-1,1]) {
+    facadeBlock(scene,tools,art.gardenHall,{x:side*9.4,z:-5.27,height:3.56,yaw:-side*.47,garden:true});
+    tools.stand(scene,art.ginkgo,{x:side*9.78,z:3.84,height:3.28,delay:.25});
+    planter(scene,tools,art.flowers,{x:side*3.13,z:7.44,width:2.2,height:.45,yaw:side*.28});
+  }
   lightLandmark(scene,tools,art.pavilion,'pavilion',{x:.4,z:-5.86,height:7.06,strength:1.20});
   for (const [image,x,z,height,yaw] of [
     [art.gardenTower,-5.82,-2.18,4.88,.37],[art.gardenTower,5.90,-2.80,5.26,-.34],
@@ -330,7 +353,7 @@ function yuyuanScene(scene, tools, art) {
   for (const [image,x,z,height,yaw] of [
     [art.bridge,-.77,-2.05,2.62,-.12],
     [art.ginkgo,-7.01,-3.72,5.22,.30],[art.ginkgo,7.63,-3.13,4.65,-.21],
-    [art.ginkgo,8.06,2.63,2.67,.18],[art.magnolia,-7.43,2.19,1.79,.15]
+    [art.ginkgo,8.06,2.63,2.67,.18]
   ]) tools.stand(scene,image,{x,z,height,yaw,delay:.17,thick:.085});
   const lanterns = [];
   for (const [x,z,height] of [[-6.86,1.83,3.52],[-4.57,-.52,3.68],[4.81,-.45,3.72],[7.07,2.05,3.69]]) {
@@ -354,7 +377,7 @@ function yuyuanScene(scene, tools, art) {
   warmPool(scene,4.93,2.46,.42,29,8.3,'#ffc48b');
   warmPool(scene,0,2.39,-3.25,20,6.6,'#f6b077');
   warmPool(scene,-1.9,3.88,5.10,19,8.3,'#ffcea0');
-  for (const [x,z,yaw] of [[-6.2,2.65,.36],[-4.65,5.2,.27],[4.65,5.90,-.26],[7.77,4.41,-.2]]) {
+  for (const [x,z,yaw] of [[-6.2,2.65,.36],[-4.65,5.2,.27],[4.65,5.90,-.26],[7.77,4.85,-.2]]) {
     planter(scene,tools,art.flowers,{x,z,yaw,width:1.83,height:.64,color:'#9d9079'});
   }
   return t => lanterns.forEach((lantern,i) => { lantern.rotation.z = Math.sin(1.86*t + i)*.069; });
@@ -402,6 +425,7 @@ function walkToPhoto(scene, tools, cast, ambient, garden) {
       const girlZ = lerp(girlDepth,2.42,stroll);
       boyFold.group.position.set(boyX,.027,boyZ);
       girlFold.group.position.set(girlX,.027,girlZ);
+      scene.portraitPan = (boyX+girlX)*.5*scene.group.scale.x - .33;
       scene.focus.set(lerp(boyX,girlX,.59),1.23,lerp(boyZ,girlZ,.55));
 
       if (t < walkEnd) {
@@ -427,17 +451,17 @@ function walkToPhoto(scene, tools, cast, ambient, garden) {
 }
 
 export async function buildShanghai([dinner,bund,yuyuan],tools) {
-  const stock = ['pearl','shanghai-tower','financial-center','customs-house','pavilion','bridge','ferry','shikumen','waibaidu','magnolia','ginkgo','reeds'];
+  const stock = ['pearl','shanghai-tower','financial-center','customs-house','pavilion','bridge','ferry','shikumen','waibaidu','magnolia','ginkgo'];
   const [boy,girl,poses,...places] = await Promise.all([
     'separated_characters/winter_boy.png','separated_characters/winter_girl.png',
     'shanghai/confession-poses.png',...stock.map(name => 'shanghai/'+name+'.png')
   ].map(loadArt));
-  const [pearl,tower,financial,customs,pavilion,bridge,ferry,shikumen,waibaidu,magnolia,ginkgo,reeds] = places.map((image,i) =>
+  const [pearl,tower,financial,customs,pavilion,bridge,ferry,shikumen,waibaidu,magnolia,ginkgo] = places.map((image,i) =>
     cutout(image,undefined,i < 9 ? 'white' : 'green'));
   const art = {
     pearl:duskPrint(pearl,'#41466c54'), tower:duskPrint(tower,'#40568b64'),
     financial:duskPrint(financial,'#50639962'), customs:duskPrint(customs,'#57495832'),
-    pavilion,bridge,ferry,shikumen,waibaidu,magnolia,ginkgo,reeds,flowers:flowerTops(),
+    pavilion,bridge,ferry,shikumen,waibaidu,magnolia,ginkgo,flowers:flowerTops(),
     classicalDome:classicalFacade(true),classicalGable:classicalFacade(false),
     gardenTower:gardenFacade(true),gardenHall:gardenFacade(false),
     lantern:redLantern(),lanternGlow:redLantern(true)

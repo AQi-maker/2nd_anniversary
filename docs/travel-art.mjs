@@ -51,6 +51,33 @@ export function travelFloor(kind,radius) {
         ctx.fillRect(x,z,.05+rng()*.52,.018+rng()*.033);
       }
     }
+    ctx.globalAlpha=1;
+    if(kind==='travel-jiaxing') {
+      ctx.lineWidth=.026;
+      for(let i=0;i<158;i++){
+        const x=(rng()-.5)*24,z=-rng()*9,r=.08+rng()*.24;
+        ctx.strokeStyle=i%2?'#deeed290':'#598a875c';
+        ctx.beginPath();ctx.ellipse(x,z,r,r*.67,0,0,tau);ctx.stroke();
+        if(i%3===0){ctx.beginPath();ctx.ellipse(x,z,r*.52,r*.35,0,0,tau);ctx.stroke();}
+      }
+    } else if(kind==='travel-hangzhou'||kind==='travel-suzhou') {
+      for(let i=0;i<27;i++){
+        const cx=(rng()-.5)*23,cz=-rng()*4;
+        if(Math.abs(cx)<1.9) continue;
+        for(let j=0;j<8;j++){
+          const x=cx+(rng()-.5)*1.44,z=cz+(rng()-.5)*.82,r=.064+rng()*.15;
+          ctx.fillStyle=choose(['#7a9e72','#598368','#90ac75','#759560'],rng);
+          ctx.beginPath();ctx.moveTo(x,z);ctx.ellipse(x,z,r,r*.8,rng()*tau,.35,tau);ctx.fill();
+          ctx.fillStyle=j===1?'#f7c1bb':'#c6d390';ctx.beginPath();ctx.arc(x,z,j===1?.067:.021,0,tau);ctx.fill();
+        }
+      }
+    } else {
+      for(const cx of [-4.6,-1.8,-.86,.5,3.3,5.8]) for(let i=0;i<60;i++) {
+        const z=-4.4+rng()*4.8;
+        ctx.fillStyle=choose(['#fca359aa','#feb87283','#ffc3875c','#fc826698'],rng);
+        ctx.fillRect(cx+(rng()-.5)*(.35+.18*(z+4.4)),z,.06+rng()*.32,.025+rng()*.038);
+      }
+    }
     ctx.restore();
     if(kind!=='travel-suzhou') {
       const islands=kind==='travel-jiaxing' ? [[1,-5.0,5.6,2.38],[-6.9,-6.8,1.85,.72]] :
@@ -76,6 +103,17 @@ export function travelFloor(kind,radius) {
       ctx.fillStyle=choose(kind==='travel-suzhou'?['#a05d64','#c9948d','#6f8157']:['#9c9078','#ece2cd','#8b9382'],rng);
       ctx.globalAlpha=.13+rng()*.39;
       ctx.fillRect(x,z,.014+rng()*.028,.010+rng()*.025);
+    }
+    ctx.globalAlpha=1;
+    for(let i=0;i<48;i++){
+      const cx=(rng()-.5)*24,cz=.4+rng()*5.5;
+      if (Math.abs(cx)<1.95 && cz>1.2 && cz<4.9) continue;
+      for(let j=0;j<8;j++) {
+        const x=cx+(rng()-.5)*1.8,z=cz+(rng()-.5)*1.25;
+        ctx.fillStyle=choose(kind==='travel-suzhou'?['#b85366bd','#df928d','#fce1b7','#a3606ba8']:
+          ['#b2845f85','#ebcd87a6','#8c925990','#ad956390'],rng);
+        ctx.beginPath();ctx.ellipse(x,z,.05+rng()*.075,.039,rng()*tau,0,tau);ctx.fill();
+      }
     }
     ctx.restore();
     for(let i=0;i<12000;i++) {

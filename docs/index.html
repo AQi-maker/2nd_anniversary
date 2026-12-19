@@ -35,21 +35,21 @@
         <p id="status" role="status">正在展开纸景…</p>
       </div>
       <footer class="page-edge">
-        <div>
+        <div class="caption-heading">
           <h2 id="scene-title" aria-live="polite">上海欢乐谷</h2>
-          <p id="excerpt">欢乐谷的夕阳下，我们凑在同一个镜头里。</p>
+          <button type="button" id="photo-open" disabled>看原照</button>
         </div>
-        <button type="button" id="photo-open" disabled>看原照</button>
+        <p id="excerpt">欢乐谷的夕阳下，我们凑在同一个镜头里。</p>
       </footer>
     </section>
     <nav class="controls" aria-label="场景导航">
-      <button type="button" id="previous" disabled>上一景</button>
+      <button type="button" id="previous" aria-label="上一景" title="上一景（←）" disabled></button>
       <div class="chapters">
         <button type="button" data-scene="0" aria-current="step" disabled>欢乐谷</button>
         <button type="button" data-scene="1" disabled>中秋</button>
         <button type="button" data-scene="2" disabled>校园粉黛</button>
       </div>
-      <button type="button" id="next" class="next" disabled>下一景 <kbd>空格</kbd></button>
+      <button type="button" id="next" class="next" aria-keyshortcuts="Space ArrowRight" title="空格或 → 继续" disabled>下一景</button>
     </nav>
   </main>
   <dialog id="original" aria-labelledby="photo-caption">

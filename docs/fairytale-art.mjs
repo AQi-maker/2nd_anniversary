@@ -100,6 +100,21 @@ export function fairytaleFloor(radius) {
       }
       ctx.restore();
     }
+    for (let i=0;i<280;i++) {
+      const x=(random()-.5)*23,z=-5+random()*13;
+      if (Math.hypot(x-.2,z-2.22)<2.15) continue;
+      ctx.fillStyle=pick(['#b9776982','#f8d090ce','#ffefd5cc','#7791936b'],random);
+      if (i%6) {
+        ctx.beginPath();ctx.ellipse(x,z,.061,.028,random()*tau,0,tau);ctx.fill();
+      } else {
+        ctx.beginPath();
+        for(let j=0;j<8;j++) {
+          const r=j%2?.043:.156;
+          ctx.lineTo(x+r*Math.cos(j*tau/8),z+r*Math.sin(j*tau/8));
+        }
+        ctx.fill();
+      }
+    }
     ctx.restore();
     for (const [x,z,color,r] of [[-4.3,-.45,'#c6a88e',1.3],[3.0,.98,'#bd9c84',1.65],[-3.95,4.15,'#c8ae8b',1.4],[6.35,1.1,'#cbaa96',1.42],[-.3,-5.9,'#ace0be',2.45]]) {
       const light=ctx.createRadialGradient(x,z,0,x,z,r);

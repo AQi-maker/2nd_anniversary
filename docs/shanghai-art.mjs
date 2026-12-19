@@ -1,7 +1,12 @@
 import { canvas, randomFrom } from './art.mjs';
 
-export function shanghaiFloor(kind) {
-  return canvas(1024, 1024, (ctx, w, h) => {
+export function shanghaiFloor(kind, scale) {
+  return canvas(1536, 1536, (ctx, size) => {
+    const w = 1024, h = 1024;
+    const extra = (1 / scale - 1) * 512;
+    ctx.translate(size/2,size/2);
+    ctx.scale(size*scale/w,size*scale/h);
+    ctx.translate(-512,-512);
     const rng = randomFrom(193);
     const inks = {
       dinner: ['#dcd4b9', '#e8e0c8', '#dfdac5', '#e0dac9', '#d5cdb8'],
@@ -9,17 +14,19 @@ export function shanghaiFloor(kind) {
       yuyuan: ['#8b7c70', '#85776e', '#918271', '#8f8074', '#a0917e']
     }[kind];
     ctx.fillStyle = {dinner:'#9b9788',bund:'#525363',yuyuan:'#5b5151'}[kind];
-    ctx.fillRect(0, 0, w, h);
-    const tile = kind === 'dinner' ? 67 : 42;
-    for (let y = 0; y < h; y += tile) {
-      for (let x = -(y / tile % 2) * tile / 2; x < w; x += tile) {
+    ctx.fillRect(-extra,-extra,w+2*extra,h+2*extra);
+    const tile = kind === 'dinner' ? 40 : 23;
+    for (let y = -extra; y < h+extra; y += tile) {
+      for (let x = -extra-Math.abs(y / tile % 2) * tile / 2; x < w+extra; x += tile) {
         ctx.fillStyle = inks[Math.floor(rng() * inks.length)];
-        ctx.fillRect(x, y, tile - 1.7, tile - 1.7);
+        ctx.fillRect(x, y, tile - 1, tile - 1);
+        ctx.fillStyle='#ffefd831';
+        ctx.fillRect(x+1, y+1, tile-3, 1);
       }
     }
     if (kind === 'dinner') {
       ctx.fillStyle = '#323639';
-      ctx.fillRect(0, 0, w, 328);
+      ctx.fillRect(-extra,-extra,w+2*extra,328+extra);
       ctx.fillStyle = '#a4aa8c';
       ctx.fillRect(0, 329, w, 42);
       ctx.strokeStyle = '#b4a387';
@@ -32,12 +39,28 @@ export function shanghaiFloor(kind) {
       ctx.fill();
       ctx.strokeStyle = '#d8ceb7';
       ctx.stroke();
+      ctx.save();
+      ctx.translate(512,601);ctx.scale(1,.76);
+      for(let i=0;i<56;i++){
+        ctx.rotate(Math.PI/28);
+        ctx.fillStyle=i%2?'#6b856b':'#f9e8bf';
+        ctx.beginPath();ctx.ellipse(0,185,5.2,14,.48,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+      for (const x of [122,902]) {
+        ctx.fillStyle='#78876a';
+        ctx.fillRect(x-44,396,88,619);
+        ctx.strokeStyle='#ead1a5';ctx.strokeRect(x-40,401,80,607);
+        for(let y=442;y<1000;y+=51) {
+          ctx.save();ctx.translate(x,y);ctx.rotate(.785);ctx.strokeRect(-13,-13,26,26);ctx.restore();
+        }
+      }
     } else if (kind === 'bund') {
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(w, 0);
-      ctx.lineTo(w, 391);
-      ctx.quadraticCurveTo(580, 476, 0, 516);
+      ctx.moveTo(-extra,-extra);
+      ctx.lineTo(w+extra,-extra);
+      ctx.lineTo(w+extra,364);
+      ctx.quadraticCurveTo(580,476,-extra,524);
       ctx.closePath();
       const water = ctx.createLinearGradient(0, 0, 70, 500);
       water.addColorStop(0, '#16243e');
@@ -68,10 +91,10 @@ export function shanghaiFloor(kind) {
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(w, 0);
-      ctx.lineTo(w, 300);
-      ctx.bezierCurveTo(805, 485, 400, 522, 0, 433);
+      ctx.moveTo(-extra,-extra);
+      ctx.lineTo(w+extra,-extra);
+      ctx.lineTo(w+extra,250);
+      ctx.bezierCurveTo(805,485,400,522,-extra,404);
       ctx.closePath();
       ctx.fillStyle = '#303936';
       ctx.fill();
@@ -85,6 +108,30 @@ export function shanghaiFloor(kind) {
       ctx.strokeStyle = '#897e66';
       ctx.lineWidth = 9;
       ctx.stroke();
+    }
+    if(kind!=='dinner') {
+      const bund=kind==='bund';
+      for(const z of [527,774]) {
+        ctx.fillStyle=bund?'#44495b':'#68554c';
+        ctx.fillRect(-extra,z,w+2*extra,24);
+        ctx.fillStyle=bund?'#b5a088':'#c8ac82';
+        ctx.fillRect(-extra,z+2,w+2*extra,2);
+        ctx.fillRect(-extra,z+20,w+2*extra,2);
+        for(let x=-150;x<1200;x+=24){
+          ctx.save();ctx.translate(x,z+12);ctx.rotate(Math.PI/4);
+          ctx.fillRect(-4,-4,8,8);ctx.restore();
+        }
+      }
+      for(const x of [211,321,705,832]){
+        const light=ctx.createRadialGradient(x,548,3,x,548,90);
+        light.addColorStop(0,'#ffc47688');light.addColorStop(1,'#dd975500');
+        ctx.fillStyle=light;ctx.fillRect(x-90,458,180,180);
+      }
+      for(let i=0;i<180;i++){
+        const x=117+rng()*790,y=491+rng()*441;
+        ctx.fillStyle=bund?'#ddb683a3':i%2?'#f6bd56ac':'#c97741bc';
+        ctx.beginPath();ctx.ellipse(x,y,2+rng()*4,1.8,rng()*Math.PI,0,Math.PI*2);ctx.fill();
+      }
     }
     for (let i = 0; i < 24000; i++) {
       ctx.fillStyle = i % 2 ? '#65574518' : '#fff5df21';

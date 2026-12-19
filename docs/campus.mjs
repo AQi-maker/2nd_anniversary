@@ -113,14 +113,20 @@ function seasonalCards(rotor,paper,printCard) {
       folds.push({fold,delay});
       group.add(fold.group);
     };
-    const trees=[campusPlant(season,32),campusPlant(season,466)];
-    const shrubs=[campusPlant(season,613,true),campusPlant(season,93,true)];
+    const trees=[32,466].map(seed=>imageCard(campusPlant(season,seed),{
+      height:2.6,paper,thickness:.06,cross:true,angle:67,back:'mirror',rim:.026,tooth:.24,maxPx:480
+    }));
+    const shrubs=[613,93].map(seed=>imageCard(campusPlant(season,seed,true),{
+      height:.55,paper,thickness:.038,back:'mirror',rim:.029,tooth:.19,maxPx:368
+    }));
     const places=[
       [-4.45,4.97,2.14],[2.52,5.43,2.82],[5.47,3.21,2.74],
-      [6.12,-.18,3.27],[5.76,-2.83,2.72],[-3.47,-5.50,2.11]
+      [6.12,-.18,3.27],[5.76,-2.83,2.72],[-3.47,-5.50,2.11],
+      [-6.35,1.15,1.92],[-5.73,-3.27,2.27],[.18,-6.34,2.12],[3.48,-5.33,2.17]
     ];
     for(const [i,[x,z,h]] of places.entries()){
-      const tree=imageCard(trees[i%2],{height:h,paper,thickness:.06,cross:true,angle:67,back:'mirror',rim:.026,tooth:.24,maxPx:480});
+      const tree=trees[i%2].clone();
+      tree.scale.setScalar(h/2.6);
       tree.name='校园树';
       // Fold toward the rim, away from the landmarks on the inner side of the trees.
       add(tree,x,z,Math.atan2(x,z),.028*i);
@@ -128,9 +134,11 @@ function seasonalCards(rotor,paper,printCard) {
     for(const [i,[x,z,h]] of [
       [-6.32,4.24,.60],[-3.70,5.95,.60],[-.90,6.13,.56],[.82,6.40,.61],
       [4.11,4.71,.62],[6.57,1.88,.65],[6.87,-1.64,.61],[5.03,-5.22,.57],
-      [-2.45,-6.47,.58]
+      [-2.45,-6.47,.58],[-6.83,-.62,.47],[-6.08,-3.52,.48],[-4.55,-5.44,.52],
+      [1.72,-6.76,.45],[3.61,-5.96,.52],[6.48,-3.13,.42],[-6.42,2.98,.45]
     ].entries()){
-      const shrub=imageCard(shrubs[i%2],{height:h,paper,thickness:.038,back:'mirror',rim:.029,tooth:.19,maxPx:368});
+      const shrub=shrubs[i%2].clone();
+      shrub.scale.setScalar(h/.55);
       add(shrub,x,z,Math.atan2(x,z),.024*i+.11);
     }
     if(season!==0){
@@ -217,7 +225,8 @@ export async function buildCampus(scene,{paper,printCard,mount,disk,print,radius
   scene.group.add(rotor);
   const grounds=blendedPrint(disk.ink,print,radius);
   const sheet=await loadArt('campus/riders.png');
-  const rider=actor(seasons.map((_,i)=>bikeCell(sheet,i)),printCard,3.37);
+  const riderHeight=2.76;
+  const rider=actor(seasons.map((_,i)=>bikeCell(sheet,i)),printCard,riderHeight);
   const riderX=.02,riderZ=8.87;
   const yaw=Math.atan2(campusBeat.close[0]-riderX,campusBeat.close[2]-riderZ);
   // The whole paper card tilts toward the elevated camera while the riders stay printed in profile.
@@ -234,7 +243,7 @@ export async function buildCampus(scene,{paper,printCard,mount,disk,print,radius
   foldIn(lakeFence(1.95,2.85),0,0,0,.26);
   foldIn(lakeFence(3.22,4.52),0,0,0,.29);
   foldIn(printCard(campusPlaque(),1.41,.074),-2.73,4.13,.16,.29);
-  for(const [x,z,yaw] of [[-.69,4.66,.34],[3.43,3.62,-.50],[4.15,-5.20,-2.74]]){
+  for(const [x,z,yaw] of [[-.69,4.66,.34],[3.43,3.62,-.50],[4.15,-5.20,-2.74],[-1.78,-6.03,3.06],[-5.92,-1.34,-1.72]]){
     foldIn(bench(),x,z,yaw,.33);
   }
   const dress=seasonalCards(rotor,paper,printCard);
@@ -253,7 +262,7 @@ export async function buildCampus(scene,{paper,printCard,mount,disk,print,radius
   const mixColor=(out,a,b,mix)=>out.set(a).lerp(target.set(b),mix);
   const strengths=[0,0,0,0];
   scene.climate=climate;
-  scene.focus.set(riderX,1.82,riderZ-.60);
+  scene.focus.set(riderX,riderHeight*.54,riderZ-riderHeight*.18);
   scene.duration=interval*seasons.length;
   scene.stillFrames=seasons.map((_,i)=>i*interval+2.2);
   let active=-1, lastTime=0;

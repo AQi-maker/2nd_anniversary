@@ -29,6 +29,14 @@ export function mountainFloor(radius) {
       ctx.fillStyle=i%3?'#dbdfcd':'#527e7d';ctx.globalAlpha=.14+rng()*.37;
       ctx.fillRect(-16+rng()*30,-11+rng()*23,.07+rng()*.36,.012+rng()*.026);
     }
+    ctx.globalAlpha=1;
+    for(let i=0;i<280;i++) {
+      const x=-15+rng()*29,z=-2+rng()*14,r=.055+rng()*.18;
+      ctx.strokeStyle='#dfebd9aa';ctx.lineWidth=.033;
+      ctx.beginPath();ctx.ellipse(x,z,r*1.84,r*1.10,-.2,.1,Math.PI*1.27);ctx.stroke();
+      ctx.fillStyle='#476765ac';ctx.beginPath();ctx.ellipse(x,z,r*1.25,r*.71,-.2,0,tau);ctx.fill();
+      ctx.fillStyle='#aaa595';ctx.beginPath();ctx.ellipse(x,z-r*.39,r,r*.67,-.2,0,tau);ctx.fill();
+    }
     ctx.restore();
     const trails=[new Path2D('M -12.6 7.2 C -9.0 5.43 -8.16 4.17 -7.09 3.44 C -6.20 2.68 -5.22 3.27 -4.13 3.86 C -2.9 4.73 -1.9 4.57 -1.07 3.30'),
       new Path2D('M .20 1.20 Q 1.5 0 2.92 1.1 Q 4.1 2.14 5.25 2.75 Q 5.85 3.05 6.65 2.45'),
@@ -119,6 +127,12 @@ export function gardenFloor(radius) {
       }
     }
     ctx.fillStyle='#ad9187';ctx.fillRect(-trackWidth-.055,-radius,.067,radius*2);ctx.fillRect(trackWidth-.015,-radius,.067,radius*2);
+    for(let i=0;i<170;i++){
+      const x=(i%2?1:-1)*(trackWidth-rng()**2*.84),z=(rng()-.5)*radius*2;
+      const angle=rng()*tau;
+      ctx.fillStyle='#85596548';ctx.beginPath();ctx.ellipse(x,z+.026,.08,.05,angle,0,tau);ctx.fill();
+      ctx.fillStyle=pick(blooms,rng);ctx.beginPath();ctx.ellipse(x,z,.08,.048,angle,0,tau);ctx.fill();
+    }
     for(let i=0;i<15000;i++) {
       ctx.fillStyle=i%2?'#fef1db':'#654437';ctx.globalAlpha=.04+rng()*.18;
       ctx.fillRect((rng()-.5)*radius*2,(rng()-.5)*radius*2,.008+rng()*.019,.008+rng()*.027);

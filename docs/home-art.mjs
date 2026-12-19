@@ -23,6 +23,25 @@ export function floorboards() {
         }
       }
     }
+    // Cotton runner in front of the kitchen, with a woven border and fringe.
+    ctx.fillStyle='#84544045';ctx.fillRect(283,131,266,104);
+    ctx.fillStyle='#9b543d';ctx.fillRect(280,128,266,104);
+    for(let y=130;y<232;y+=3) {
+      ctx.fillStyle=y%2?'#f0bb8966':'#f6c49442';ctx.fillRect(280,y,266,1.5);
+    }
+    for (const x of [280,546]) {
+      ctx.fillStyle='#ffe4b7';
+      for(let y=129;y<231;y+=5) ctx.fillRect(x,y,x===280?-9:9,2.8);
+    }
+    for (const y of [136,218]) {
+      ctx.fillStyle='#eed4a3';ctx.fillRect(280,y,266,6);
+      ctx.fillStyle='#657365';ctx.fillRect(280,y+2,266,2);
+    }
+    for(let x=305;x<540;x+=43) {
+      ctx.fillStyle='#f6d2a0';
+      ctx.beginPath();ctx.moveTo(x-14,180);ctx.lineTo(x,157);ctx.lineTo(x+14,180);ctx.lineTo(x,203);ctx.fill();
+      ctx.fillStyle='#7f8571';ctx.beginPath();ctx.arc(x,180,6,0,2*Math.PI);ctx.fill();
+    }
   });
 }
 
